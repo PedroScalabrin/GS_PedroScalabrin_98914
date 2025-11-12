@@ -41,6 +41,41 @@ namespace PromptAPI.Data
             }
         }
 
+        public async Task<bool> UpdatePrompt(Prompt prompt)
+        {
+            using (IDbConnection db = _dbConfig.GetConnection())
+            {
+                string query = @"UPDATE Prompts 
+                                SET Titulo = :Titulo, 
+                                    Descricao = :Descricao, 
+                                    Conteudo = :Conteudo, 
+                                    Categoria = :Categoria, 
+                                    Ativo = :Ativo 
+                                WHERE Id = :Id";
+                var result = await db.ExecuteAsync(query, prompt);
+                return result > 0;
+            }
+        }
+
+        public async Task<bool> DeletePrompt(int id)
+        {
+            using (IDbConnection db = _dbConfig.GetConnection())
+            {
+                string query = "DELETE FROM Prompts WHERE Id = :Id";
+                var result = await db.ExecuteAsync(query, new { Id = id });
+                return result > 0;
+            }
+        }
+
+        public async Task<IEnumerable<Prompt>> GetPromptsByCategoria(string categoria)
+        {
+            using (IDbConnection db = _dbConfig.GetConnection())
+            {
+                string query = "SELECT * FROM Prompts WHERE Categoria = :Categoria ORDER BY DataCriacao DESC";
+                return await db.QueryAsync<Prompt>(query, new { Categoria = categoria });
+            }
+        }
+
         public async Task<bool> TestConnection()
         {
             try

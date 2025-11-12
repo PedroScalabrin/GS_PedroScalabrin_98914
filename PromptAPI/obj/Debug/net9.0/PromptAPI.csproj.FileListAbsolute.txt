@@ -39,3 +39,4 @@ c:\Users\labsfiap\Desktop\GS_Pedro\PromptAPI\obj\Debug\net9.0\refint\PromptAPI.d
 c:\Users\labsfiap\Desktop\GS_Pedro\PromptAPI\obj\Debug\net9.0\PromptAPI.pdb
 c:\Users\labsfiap\Desktop\GS_Pedro\PromptAPI\obj\Debug\net9.0\PromptAPI.genruntimeconfig.cache
 c:\Users\labsfiap\Desktop\GS_Pedro\PromptAPI\obj\Debug\net9.0\ref\PromptAPI.dll
+c:\Users\labsfiap\Desktop\GS_Pedro\PromptAPI\obj\Debug\net9.0\PromptAPI.sourcelink.json
