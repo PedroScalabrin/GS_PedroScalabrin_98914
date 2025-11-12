@@ -1,0 +1,82 @@
+# Testes da API de Prompts
+# Arquivo para testar endpoints usando REST Client (VS Code Extension)
+
+### Variáveis
+@host = https://localhost:7001
+@contentType = application/json
+
+### 1. Health Check - Verificar conexão com banco
+GET {{host}}/api/prompts/health/database
+
+###
+
+### 2. Listar todos os prompts
+GET {{host}}/api/prompts
+
+###
+
+### 3. Buscar prompt por ID
+GET {{host}}/api/prompts/1
+
+###
+
+### 4. Criar novo prompt
+POST {{host}}/api/prompts
+Content-Type: {{contentType}}
+
+{
+  "titulo": "Analista de Dados",
+  "descricao": "Prompt para análise de dados e insights",
+  "conteudo": "Você é um analista de dados experiente. Analise os dados fornecidos, identifique padrões e forneça insights acionáveis.",
+  "categoria": "Análise"
+}
+
+###
+
+### 5. Atualizar prompt existente
+PUT {{host}}/api/prompts/1
+Content-Type: {{contentType}}
+
+{
+  "titulo": "Assistente de Código Avançado",
+  "descricao": "Prompt atualizado para desenvolvimento",
+  "conteudo": "Você é um desenvolvedor sênior especializado em arquitetura de software. Forneça soluções escaláveis e bem documentadas.",
+  "categoria": "Desenvolvimento",
+  "ativo": true
+}
+
+###
+
+### 6. Buscar por categoria
+GET {{host}}/api/prompts/categoria/Desenvolvimento
+
+###
+
+### 7. Deletar prompt
+DELETE {{host}}/api/prompts/3
+
+###
+
+### 8. Testar validação - Criar prompt sem título (deve falhar)
+POST {{host}}/api/prompts
+Content-Type: {{contentType}}
+
+{
+  "descricao": "Sem título",
+  "conteudo": "Conteúdo do prompt",
+  "categoria": "Teste"
+}
+
+###
+
+### 9. Testar validação - Criar prompt sem categoria (deve falhar)
+POST {{host}}/api/prompts
+Content-Type: {{contentType}}
+
+{
+  "titulo": "Título sem categoria",
+  "descricao": "Descrição",
+  "conteudo": "Conteúdo do prompt"
+}
+
+###

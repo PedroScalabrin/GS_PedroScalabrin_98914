@@ -1,5 +1,6 @@
 using PromptAPI.Data;
 using PromptAPI.Models;
+using PromptAPI.Exceptions;
 
 namespace PromptAPI.Services
 {
@@ -26,36 +27,67 @@ namespace PromptAPI.Services
                 _logger.LogError(ex, "Erro ao buscar prompts");
                 throw;
             }
-        }
-
-        public async Task<Prompt> ObterPromptPorId(int id)
+        }        public async Task<Prompt> ObterPromptPorId(int id)
         {
             try
             {
+                if (id <= 0)
+                {
+                    throw new PromptValidationException("ID inválido. Deve ser maior que zero.");
+                }
+
                 _logger.LogInformation("Buscando prompt com ID: {Id}", id);
                 var prompt = await _repository.GetPromptById(id);
                 
                 if (prompt == null)
                 {
                     _logger.LogWarning("Prompt com ID {Id} não encontrado", id);
+                    throw new PromptNotFoundException(id);
                 }
                 
                 return prompt;
             }
+            catch (PromptNotFoundException)
+            {
+                throw;
+            }
+            catch (PromptValidationException)
+            {
+                throw;
+            }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao buscar prompt com ID: {Id}", id);
-                throw;
+                throw new DatabaseConnectionException("Erro ao acessar dados", ex);
             }
-        }
-
-        public async Task<Prompt> CriarPrompt(Prompt prompt)
+        }        public async Task<Prompt> CriarPrompt(Prompt prompt)
         {
             try
             {
+                // Validações de negócio
+                if (prompt == null)
+                {
+                    throw new PromptValidationException("Prompt não pode ser nulo");
+                }
+
                 if (string.IsNullOrWhiteSpace(prompt.Titulo))
                 {
-                    throw new ArgumentException("Título é obrigatório");
+                    throw new PromptValidationException("Título é obrigatório");
+                }
+
+                if (string.IsNullOrWhiteSpace(prompt.Conteudo))
+                {
+                    throw new PromptValidationException("Conteúdo é obrigatório");
+                }
+
+                if (string.IsNullOrWhiteSpace(prompt.Categoria))
+                {
+                    throw new PromptValidationException("Categoria é obrigatória");
+                }
+
+                if (prompt.Titulo.Length > 200)
+                {
+                    throw new PromptValidationException("Título não pode exceder 200 caracteres");
                 }
 
                 prompt.DataCriacao = DateTime.Now;
@@ -67,61 +99,117 @@ namespace PromptAPI.Services
                 
                 if (resultado > 0)
                 {
+                    _logger.LogInformation("Prompt criado com sucesso: {Titulo}", prompt.Titulo);
                     return prompt;
                 }
                 
-                throw new Exception("Falha ao criar prompt");
+                throw new DatabaseConnectionException("Falha ao persistir dados no banco", new Exception());
+            }
+            catch (PromptValidationException)
+            {
+                throw;
+            }
+            catch (DatabaseConnectionException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
-                _logger.LogError(ex, "Erro ao criar prompt");
-                throw;
+                _logger.LogError(ex, "Erro inesperado ao criar prompt");
+                throw new DatabaseConnectionException("Erro ao criar prompt", ex);
             }
-        }
-
-        public async Task<bool> AtualizarPrompt(int id, Prompt prompt)
+        }        public async Task<bool> AtualizarPrompt(int id, Prompt prompt)
         {
             try
             {
+                if (id <= 0)
+                {
+                    throw new PromptValidationException("ID inválido");
+                }
+
+                if (prompt == null)
+                {
+                    throw new PromptValidationException("Dados do prompt não podem ser nulos");
+                }
+
                 var promptExistente = await _repository.GetPromptById(id);
                 
                 if (promptExistente == null)
                 {
                     _logger.LogWarning("Tentativa de atualizar prompt inexistente: {Id}", id);
-                    return false;
+                    throw new PromptNotFoundException(id);
+                }
+
+                // Validações
+                if (string.IsNullOrWhiteSpace(prompt.Titulo))
+                {
+                    throw new PromptValidationException("Título é obrigatório");
                 }
 
                 prompt.Id = id;
                 _logger.LogInformation("Atualizando prompt: {Id}", id);
                 
-                return await _repository.UpdatePrompt(prompt);
+                var resultado = await _repository.UpdatePrompt(prompt);
+                
+                if (resultado)
+                {
+                    _logger.LogInformation("Prompt atualizado com sucesso: {Id}", id);
+                }
+                
+                return resultado;
+            }
+            catch (PromptNotFoundException)
+            {
+                throw;
+            }
+            catch (PromptValidationException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao atualizar prompt: {Id}", id);
-                throw;
+                throw new DatabaseConnectionException("Erro ao atualizar dados", ex);
             }
-        }
-
-        public async Task<bool> DeletarPrompt(int id)
+        }        public async Task<bool> DeletarPrompt(int id)
         {
             try
             {
+                if (id <= 0)
+                {
+                    throw new PromptValidationException("ID inválido");
+                }
+
                 var prompt = await _repository.GetPromptById(id);
                 
                 if (prompt == null)
                 {
                     _logger.LogWarning("Tentativa de deletar prompt inexistente: {Id}", id);
-                    return false;
+                    throw new PromptNotFoundException(id);
                 }
 
                 _logger.LogInformation("Deletando prompt: {Id}", id);
-                return await _repository.DeletePrompt(id);
+                var resultado = await _repository.DeletePrompt(id);
+                
+                if (resultado)
+                {
+                    _logger.LogInformation("Prompt deletado com sucesso: {Id}", id);
+                }
+                
+                return resultado;
+            }
+            catch (PromptNotFoundException)
+            {
+                throw;
+            }
+            catch (PromptValidationException)
+            {
+                throw;
             }
             catch (Exception ex)
             {
                 _logger.LogError(ex, "Erro ao deletar prompt: {Id}", id);
-                throw;
+                throw new DatabaseConnectionException("Erro ao deletar dados", ex);
             }
         }
 

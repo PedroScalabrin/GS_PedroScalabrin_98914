@@ -13,7 +13,7 @@ using System.Reflection;
 [assembly: System.Reflection.AssemblyCompanyAttribute("PromptAPI")]
 [assembly: System.Reflection.AssemblyConfigurationAttribute("Debug")]
 [assembly: System.Reflection.AssemblyFileVersionAttribute("1.0.0.0")]
-[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+a3a279a0a239fbc25ae1d82c7edbe3026a5b79cf")]
+[assembly: System.Reflection.AssemblyInformationalVersionAttribute("1.0.0+cd8b3ba0da4fa6b7d7cb8c1288dc06cddbbaa08b")]
 [assembly: System.Reflection.AssemblyProductAttribute("PromptAPI")]
 [assembly: System.Reflection.AssemblyTitleAttribute("PromptAPI")]
 [assembly: System.Reflection.AssemblyVersionAttribute("1.0.0.0")]

@@ -1,5 +1,6 @@
 using PromptAPI.Data;
 using PromptAPI.Services;
+using PromptAPI.Middleware;
 
 var builder = WebApplication.CreateBuilder(args);
 
@@ -35,6 +36,9 @@ builder.Logging.AddConsole();
 builder.Logging.AddDebug();
 
 var app = builder.Build();
+
+// Middleware de tratamento global de exceções
+app.UseGlobalExceptionHandler();
 
 // Configure the HTTP request pipeline.
 if (app.Environment.IsDevelopment())
