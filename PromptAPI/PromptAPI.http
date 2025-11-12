@@ -1,0 +1,6 @@
+@PromptAPI_HostAddress = http://localhost:5296
+
+GET {{PromptAPI_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###

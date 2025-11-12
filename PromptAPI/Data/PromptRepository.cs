@@ -1,0 +1,61 @@
+using Dapper;
+using PromptAPI.Models;
+using System.Data;
+
+namespace PromptAPI.Data
+{
+    public class PromptRepository
+    {
+        private readonly DatabaseConfig _dbConfig;
+
+        public PromptRepository(DatabaseConfig dbConfig)
+        {
+            _dbConfig = dbConfig;
+        }
+
+        public async Task<IEnumerable<Prompt>> GetAllPrompts()
+        {
+            using (IDbConnection db = _dbConfig.GetConnection())
+            {
+                string query = "SELECT * FROM Prompts ORDER BY DataCriacao DESC";
+                return await db.QueryAsync<Prompt>(query);
+            }
+        }
+
+        public async Task<Prompt> GetPromptById(int id)
+        {
+            using (IDbConnection db = _dbConfig.GetConnection())
+            {
+                string query = "SELECT * FROM Prompts WHERE Id = :Id";
+                return await db.QueryFirstOrDefaultAsync<Prompt>(query, new { Id = id });
+            }
+        }
+
+        public async Task<int> CreatePrompt(Prompt prompt)
+        {
+            using (IDbConnection db = _dbConfig.GetConnection())
+            {
+                string query = @"INSERT INTO Prompts (Titulo, Descricao, Conteudo, DataCriacao, Categoria, Ativo) 
+                                VALUES (:Titulo, :Descricao, :Conteudo, :DataCriacao, :Categoria, :Ativo)";
+                return await db.ExecuteAsync(query, prompt);
+            }
+        }
+
+        public async Task<bool> TestConnection()
+        {
+            try
+            {
+                using (IDbConnection db = _dbConfig.GetConnection())
+                {
+                    db.Open();
+                    var result = await db.ExecuteScalarAsync<int>("SELECT 1 FROM DUAL");
+                    return result == 1;
+                }
+            }
+            catch
+            {
+                return false;
+            }
+        }
+    }
+}
